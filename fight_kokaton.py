@@ -171,7 +171,7 @@ def main():
                 if beam.rct.colliderect(bomb.rct):  # 練習2：爆弾とビームの衝突判定
                     beam = None
                     bomb = None
-                    bird.change_img(6, screen)  # 練習3：こうかとん喜びエフェクト
+                    # bird.change_img(6, screen)  # 練習3：こうかとん喜びエフェクト
                     pg.display.update()
                     time.sleep(1)
 
@@ -179,7 +179,7 @@ def main():
         bird.update(key_lst, screen)
         if beam is not None:
              beam.update(screen)   
-             bomb.update(screen)
+        bomb.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
