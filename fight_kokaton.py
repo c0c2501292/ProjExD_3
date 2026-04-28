@@ -141,6 +141,36 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
+class Score:
+    """
+    打ち落とした爆弾の数を表示するスコアクラス
+    """
+    def __init__(self):
+        self.fonto = pg.font.SysFont(None, 30)
+        self.color = (0, 0, 255) # 青
+        self.score = 0
+        self.img = self.fonto.render(f"Score: {self.score}", True, self.color)
+        self.rct = self.img.get_rect()
+        self.rct.center = (100, HEIGHT - 50) # 画面左下
+
+    def update(self, screen: pg.Surface):
+        self.img = self.fonto.render(f"Score: {self.score}", True, self.color)
+        screen.blit(self.img, self.rct)
+
+
+class Explosion:
+    def __init__(self, obj_rct: pg.Rect):
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]
+        self.rct = img.get_rect(center=obj_rct.center)
+        self.life = 10  #10フレーム
+
+    def update(self, screen: pg.Surface):
+        self.life -= 1
+        # lifeが正の間、画像を交互に表示してアニメーションさせる
+        screen.blit(self.imgs[self.life % 2], self.rct)
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -148,6 +178,9 @@ def main():
     beam = None  # ゲーム初期化時にはビームは存在しない
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
+    score = Score()
+    explosions = []   
+    beam = None
     # for i in range(NUM_OF_BOMBS):
     #     bomb = Bomb((255, 0, 0), 10)
     #     bombs.appned(bomb)
@@ -163,6 +196,16 @@ def main():
                 # スペースキー押下でBeamクラスのインスタンス生成
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
+
+        for i, bomb in enumerate(bombs):
+            if beam is not None and bomb is not None:
+                if beam.rct.colliderect(bomb.rct):
+                    explosions.append(Explosion(bomb.rct))
+                    beam = None
+                    bombs[i] = None # 当たった爆弾を消す準備
+                    score.score += 1 # 
+                    bird.change_img(6, screen) # 喜ぶ
+                    pg.display.update()
         
         for bomb in bombs:
             if bomb is not None:
@@ -195,6 +238,10 @@ def main():
         for bomb in bombs:       
             if bomb is not None:     
                 bomb.update(screen)
+        explosions = [exp for exp in explosions if exp.life > 0]
+        for exp in explosions:
+            exp.update(screen)
+        score.update(screen)        
         pg.display.update()
         tmr += 1
         clock.tick(50)
