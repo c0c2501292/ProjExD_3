@@ -158,6 +158,19 @@ class Score:
         screen.blit(self.img, self.rct)
 
 
+class Explosion:
+    def __init__(self, obj_rct: pg.Rect):
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]
+        self.rct = img.get_rect(center=obj_rct.center)
+        self.life = 10  #10フレーム
+
+    def update(self, screen: pg.Surface):
+        self.life -= 1
+        # lifeが正の間、画像を交互に表示してアニメーションさせる
+        screen.blit(self.imgs[self.life % 2], self.rct)
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -165,7 +178,8 @@ def main():
     beams = []
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
-    score = Score()  # ★ここを追加：Scoreのインスタンスを作る
+    score = Score()
+    explosions = []   
     beam = None
     # for i in range(NUM_OF_BOMBS):
     #     bomb = Bomb((255, 0, 0), 10)
@@ -182,6 +196,8 @@ def main():
                 # スペースキー押下でBeamクラスのインスタンス生成
                 beams.append(Beam(bird))           
         screen.blit(bg_img, [0, 0])
+
+        
         for bomb in bombs:
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
@@ -193,12 +209,15 @@ def main():
                 time.sleep(1)
                 return
             
+
+            
         for j, b_m in enumerate(beams):
             for i, bomb in enumerate(bombs):
                 if b_m is not None and bomb is not None:
                     if b_m.rct.colliderect(bomb.rct): # 衝突判定
                         beams[j] = None # 当たったビームを消す印
                         bombs[i] = None # 当たった爆弾を消す印
+                        explosions.append(Explosion(bomb.rct))
                         score.score += 1
                         bird.change_img(6, screen)
 
@@ -212,6 +231,10 @@ def main():
         for bomb in bombs:       
             if bomb is not None:     
                 bomb.update(screen)
+        
+        explosions = [exp for exp in explosions if exp.life > 0]
+        for exp in explosions:
+            exp.update(screen)
         score.update(screen)        
         pg.display.update()
         tmr += 1
